@@ -4,58 +4,50 @@
 
 # casaos-docker-install
 
-Run [CasaOS](https://casaos.io) on any Linux distribution that can run Docker,
-including ones CasaOS doesn't officially support. It's a small install script
-around the [`dockurr/casa`](https://hub.docker.com/r/dockurr/casa) image.
+Run [CasaOS](https://casaos.io) on Windows like any Linux distribution that can run Docker. It's a small install script
+around [WSL](https://learn.microsoft.com/vi-vn/windows/wsl)
 
-Works on **amd64** and **arm64**. Unofficial: not affiliated with IceWhale or dockur.
+Works on **amd64** and **arm64**. Unofficial: not affiliated with IceWhale or Microsoft.
 
 ## Quick start
 
-Requirements: Linux, Docker (the script installs it if missing), sudo.
+Requirements: WSL (the script installs it if missing), Docker, Curl, 
 
+## Install Command Prompt (Administrator)
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/main/Install.sh | sudo bash
-wget -qO- https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/main/Install.sh | sudo bash
-sudo bash Install.sh
+curl.exe -sL "https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/Windows/Install.bat" -o "%TEMP%\Install.bat" && call "%TEMP%\Install.bat" && del "%TEMP%\Install.bat"
+Install.bat
 ```
 
-Then open `http://<your-ip>:8080`.
+## Install Powershel (Administrator)
+```bash
+curl.exe -sL "https://githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/Windows/Install.bat" -o "$env:TEMP\Install.bat"; if ($?) { & "$env:TEMP\Install.bat" }; Remove-Item "$env:TEMP\Install.bat" -ErrorAction SilentlyContinue
+.\Install.bat
+```
 
-## Versions
-
-| Version | Host Docker socket | USB | Host CPU/sys stats | Host filesystem (`/:/mnt/root`) |
-|---|---|---|---|---|
-| minimal | yes | no | no | no |
-| standard | yes | yes | yes | no |
-| full | yes | yes | yes | yes |
+## After install
+Open`http://<your-ip>` or `http://localhost` if you are on the same machine.
 
 ## How it works
 
-CasaOS runs in a container and shares the **host's** Docker through
-`/var/run/docker.sock`. Apps you install are normal containers on your host
-(not nested), so `docker ps` shows everything and they keep their own restart
-policies. Your data lives in `/DATA`.
+CasaOS runs in WSL and data is stored in /DATA inside Debian which is stored on drive C.
 
 ## Security
 
-The container runs with `--privileged` and has access to the Docker socket.
-That is equivalent to root on the host, even in versions without the
-filesystem mount. Only use it on machines where you accept that.
+The script runs with administrator privileges but it's dependencies like WSL and Debian are safe to use.
 
-## Uninstall
-
+## Uninstall Command Prompt (Administrator)
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/main/Uninstall.sh | sudo bash
-wget -qO- https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/main/Uninstall.sh | sudo bash
-bash Uninstall.sh
+curl.exe -sL "https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/Windows/Uninstall.bat" -o "%TEMP%\Uninstall.bat" && call "%TEMP%\Uninstall.bat" && del "%TEMP%\Uninstall.bat"
+Uninstall.bat
 ```
 
-## Troubleshooting
-
-- Port 8080 already in use: change the `-p` mapping in the script.
-- `docker run` fails on `/dev/bus/usb`: use the minimal version.
+## Uninstall Powershel (Administrator)
+```bash
+curl.exe -sL "https://githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/Windows/Uninstall.bat" -o "$env:TEMP\Uninstall.bat"; if ($?) { & "$env:TEMP\Uninstall.bat" }; Remove-Item "$env:TEMP\Uninstall.bat" -ErrorAction SilentlyContinue
+.\Uninstall.bat
+```
 
 ## Credits
 
-CasaOS by IceWhale, container image by dockur.
+CasaOS by IceWhale, Microsoft and Debian.
