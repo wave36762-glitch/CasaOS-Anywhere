@@ -51,3 +51,7 @@ curl.exe -sL "https://githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/ref
 ## Credits
 
 CasaOS by IceWhale, Microsoft and Debian.
+
+## Last message
+
+Install and have fun!
