@@ -1,8 +1,14 @@
-Install:
- -curl -fsSL https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/main/Install.sh | sudo bash
- -wget -qO- https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/main/Install.sh | sudo bash
- -sudo bash Install.sh
-Uninstall:
- -curl -fsSL https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/main/Uninstall.sh | sudo bash
- -wget -qO- https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/main/Uninstall.sh | sudo bash
- -sudo bash Uninstall.sh
+Command Prompt (Administrator):
+ Install:
+  -curl.exe -sL "https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/Windows/Install.bat" -o "%TEMP%\Install.bat" && call "%TEMP%\Install.bat" && del "%TEMP%\Install.bat"
+  -Install.bat
+ Uninstall:
+  -curl.exe -sL "https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/Windows/Uninstall.bat" -o "%TEMP%\Uninstall.bat" && call "%TEMP%\Uninstall.bat" && del "%TEMP%\Uninstall.bat"
+  -Uninstall.bat
+PowerShell (Administrator):
+ Install:
+  -curl.exe -sL "https://githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/Windows/Install.bat" -o "$env:TEMP\Install.bat"; if ($?) { & "$env:TEMP\Install.bat" }; Remove-Item "$env:TEMP\Install.bat" -ErrorAction SilentlyContinue
+  -.\Install.bat
+ Uninstall:
+  -curl.exe -sL "https://githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/refs/heads/Windows/Uninstall.bat" -o "$env:TEMP\Uninstall.bat"; if ($?) { & "$env:TEMP\Uninstall.bat" }; Remove-Item "$env:TEMP\Uninstall.bat" -ErrorAction SilentlyContinue
+  -.\Uninstall.bat
