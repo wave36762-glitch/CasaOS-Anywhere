@@ -59,3 +59,7 @@ bash Uninstall.sh
 ## Credits
 
 CasaOS by IceWhale, container image by dockur.
+
+## Last message
+
+Install and have fun!
