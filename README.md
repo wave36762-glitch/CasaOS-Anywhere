@@ -4,7 +4,7 @@
 
 # casaos-docker-installer
 
-Run [CasaOS](https://casaos.io) on any Linux distribution that can run Docker,
+Run [CasaOS](https://casaos.io) on ZimaOS like it's any Linux distribution that can run Docker,
 including ones CasaOS doesn't officially support. It's a small install script
 around the [`dockurr/casa`](https://hub.docker.com/r/dockurr/casa) image.
 
@@ -24,7 +24,7 @@ Then open `http://<your-ip>:8080`.
 
 ## Versions
 
-| Version | Host Docker socket | USB | Host CPU/sys stats | Host filesystem (`/:/mnt/root`) |
+| Version | Host Docker socket | USB | Host CPU/sys stats | ZimaOS root filesystem (`/media:/mnt/root`) |
 |---|---|---|---|---|
 | minimal | yes | no | no | no |
 | standard | yes | yes | yes | no |
@@ -39,7 +39,7 @@ policies. Your data lives in `/DATA`.
 
 ## Security
 
-The container runs with `--privileged` and has access to the Docker socket.
+The container runs with `--privileged` and has access to the Docker socket but has the same permitions as official casaos because the official casaos installation script runs with root (sudo bash).
 That is equivalent to root on the host, even in versions without the
 filesystem mount. Only use it on machines where you accept that.
 
