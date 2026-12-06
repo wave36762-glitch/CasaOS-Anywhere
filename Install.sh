@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+clear
+printf "\e[0m"
+
 set -e
 
 GREEN="\e[92m"
