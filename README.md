@@ -19,7 +19,7 @@ wget -qO- https://raw.githubusercontent.com/wave36762-glitch/CasaOS-Anywhere/ref
 sudo bash Install.sh
 ```
 
-Then open `http://<your-ip> or http://localhost`.
+Then open `http://<your-ip> or http://localhost`. Use localhost only when you are on the same machine.
 
 
 ## How it works
