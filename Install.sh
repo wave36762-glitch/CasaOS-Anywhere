@@ -58,7 +58,7 @@ if ! [[ "$CASAOS_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo -e "${RED}[ ERROR ]${RESET} Invalid version: $CASAOS_VERSION"
     exit 1
 fi
-echo -e "${GREEN}[  OK  ]${RESET} CasaOS version: $CASAOS_VERSION"
+echo -e "${GREEN}[  OK   ]${RESET} CasaOS version: $CASAOS_VERSION"
 
 # Profile: argument ($2), env CASAOS_PROFILE, or interactive menu (default: minimal)
 CASAOS_PROFILE="${2:-$CASAOS_PROFILE}"
@@ -67,7 +67,8 @@ if [ -z "$CASAOS_PROFILE" ]; then
         echo "Choose the access level of the container:"
         echo "  1) minimal  (Docker socket only) [default]"
         echo "  2) standard (+ USB devices, host CPU/sys stats)"
-        echo "  3) full     (standard + whole host filesystem at /mnt/root)"
+        echo "  3) full     (standard + whole zimaos root filesystem with /media:/mnt/root)"
+        echo "  Each level has /var/lib/casaos/apps mount to acces host docker containers."
         read -r -p "Your choice [1-3]: " pchoice < /dev/tty
         case "$pchoice" in
             2) CASAOS_PROFILE=standard ;;
@@ -82,7 +83,7 @@ case "$CASAOS_PROFILE" in
     minimal|standard|full) ;;
     *) echo -e "${RED}[ ERROR ]${RESET} Invalid profile: $CASAOS_PROFILE (minimal, standard or full)"; exit 1 ;;
 esac
-echo -e "${GREEN}[  OK  ]${RESET} Profile: $CASAOS_PROFILE"
+echo -e "${GREEN}[  OK   ]${RESET} Profile: $CASAOS_PROFILE"
 
 PROFILE_ARGS=()
 if [ "$CASAOS_PROFILE" != "minimal" ]; then
@@ -94,51 +95,24 @@ if [ "$CASAOS_PROFILE" != "minimal" ]; then
         echo -e "${GREEN}[ INFO  ]${RESET} No /dev/bus/usb on this machine, USB passthrough skipped"
     fi
 fi
-[ "$CASAOS_PROFILE" = "full" ] && PROFILE_ARGS+=(-v "/:/mnt/root")
+[ "$CASAOS_PROFILE" = "full" ] && PROFILE_ARGS+=(-v "/media:/mnt/root")
 
-echo -e "${GREEN}[  OK  ]${RESET} Your hardware architecture is : $ARCH"
-echo -e "${GREEN}[  OK  ]${RESET} Your System is : $SYS"
-echo -e "${GREEN}[  OK  ]${RESET} Your Linux Distribution is : $DISTRO"
-
-if ! command -v curl &> /dev/null; then
-    if command -v apt-get &> /dev/null; then
-        $sudo_cmd apt-get update &> /dev/null && $sudo_cmd apt-get install -y curl &> /dev/null
-    elif command -v yum &> /dev/null; then
-        $sudo_cmd yum install -y curl &> /dev/null
-    elif command -v dnf &> /dev/null; then
-        $sudo_cmd dnf install -y curl &> /dev/null
-    fi
-fi
+echo -e "${GREEN}[  OK   ]${RESET} Your hardware architecture is : $ARCH"
+echo -e "${GREEN}[  OK   ]${RESET} Your System is : $SYS"
+echo -e "${GREEN}[  OK   ]${RESET} Your Linux Distribution is : $DISTRO"
 
 if command -v docker &> /dev/null; then
     DOCKER_VERSION=$($sudo_cmd docker --version | awk '{print $3}' | tr -d ',')
     echo -e "${GREEN}[  OK  ]${RESET} Current Docker version is $DOCKER_VERSION"
-else
-    echo -e "${RED}[ ERROR ]${RESET} Docker is not installed"
-    echo -e "${GREEN}[ INFO  ]${RESET} Installing docker"
-    echo -e "${DIM}"
-    curl -fsSL https://get.docker.com | $sudo_cmd sh
-    echo -e "${RESET}"
-    echo -e "${GREEN}[  OK  ]${RESET} Docker is installed"
 fi
-
-echo -e "${GREEN}[  INFO  ]${RESET} Starting docker"
-$sudo_cmd systemctl start docker &> /dev/null
-$sudo_cmd systemctl enable docker &> /dev/null
-echo -e "${GREEN}[  OK  ]${RESET} Docker has started"
-
-echo -e "${GREEN}[  INFO  ]${RESET} Preparing data directory"
-$sudo_cmd mkdir -p /DATA
-$sudo_cmd chmod 755 /DATA
-echo -e "${GREEN}[  OK  ]${RESET} Data directory configured"
 
 if [ "$($sudo_cmd docker ps -a -q -f name=casaos)" ]; then
-    echo -e "${GREEN}[  INFO  ]${RESET} Removing existing CasaOS container"
+    echo -e "${GREEN}[ INFO  ]${RESET} Removing existing CasaOS container"
     $sudo_cmd docker rm -f casaos &> /dev/null
-    echo -e "${GREEN}[  OK  ]${RESET} Existing container removed"
+    echo -e "${GREEN}[  OK   ]${RESET} Existing container removed"
 fi
 
-echo -e "${GREEN}[  INFO  ]${RESET} Pulling and starting CasaOS container"
+echo -e "${GREEN}[ INFO  ]${RESET} Pulling and starting CasaOS container"
 if $sudo_cmd docker run -d \
     --name casaos \
     --hostname casaos \
@@ -148,10 +122,11 @@ if $sudo_cmd docker run -d \
     -p 8080:8080/udp \
     -v "/DATA:/DATA" \
     -v "/var/run/docker.sock:/var/run/docker.sock" \
+    -v "/var/lib/casaos/apps:/var/lib/casaos/apps" \
     "${PROFILE_ARGS[@]}" \
     --restart unless-stopped \
     dockurr/casa:$CASAOS_VERSION &> /dev/null; then
-    echo -e "${GREEN}[  OK  ]${RESET} CasaOS container started successfully"
+    echo -e "${GREEN}[  OK   ]${RESET} CasaOS container started successfully"
 else
     echo -e "${RED}[ ERROR ]${RESET} Failed to start CasaOS container"
     exit 1
